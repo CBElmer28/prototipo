@@ -27,6 +27,7 @@ function reducer(s, a) {
       const units = o.units.filter((_, i) => i !== a.i);
       return { ...s, order: units.length ? { ...o, units, qty: units.length, active: 0 } : newOrder() };
     }
+    case 'restore': return { ...s, order: a.order };
     case 'addr': return { ...s, addr: a.v };
     case 'pay': return { ...s, pay: a.v };
     case 'user': return { ...s, user: a.user };
@@ -65,9 +66,9 @@ export function StoreProvider({ children }) {
   const a11y = useA11y();
   const sticky = !!a11y?.s.stickyAlerts;
   // Avisos: 6 s por defecto; con "Avisos visibles" quedan hasta que la persona los cierre
-  const notify = useCallback((msg) => {
-    setToast({ msg, id: Date.now() }); clearTimeout(tt.current);
-    if (!sticky) tt.current = setTimeout(() => setToast(null), 6000);
+  const notify = useCallback((msg, action) => {
+    setToast({ msg, action, id: Date.now() }); clearTimeout(tt.current);
+    if (!sticky) tt.current = setTimeout(() => setToast(null), action ? 8000 : 6000);
   }, [sticky]);
   const closeToast = useCallback(() => { clearTimeout(tt.current); setToast(null); }, []);
   const openRegister = useCallback((cb) => { after.current = cb || null; setModal(true); }, []);

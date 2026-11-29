@@ -10,6 +10,7 @@ export default function Toast() {
         {toast && (
           <motion.div key={toast.id} className="toast show" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}>
             <Icon name="bell" /><span>{toast.msg}</span>
+            {toast.action && <button type="button" className="x undo" onClick={() => { toast.action.fn(); closeToast(); }}>{toast.action.label}</button>}
             <button type="button" className="x" onClick={closeToast} aria-label="Cerrar aviso"><Icon name="x" /></button>
           </motion.div>
         )}

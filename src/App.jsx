@@ -11,21 +11,28 @@ import Carta from './views/Carta.jsx';
 import Customize from './views/Customize.jsx';
 import Review from './views/Review.jsx';
 import Status from './views/Status.jsx';
+import Product from './views/Product.jsx';
+import About from './views/About.jsx';
+import Moderator from './views/Moderator.jsx';
+import BottomNav from './components/BottomNav.jsx';
+import { Link } from 'react-router-dom';
 import { useStore } from './store.jsx';
 import { useA11y } from './a11y.jsx';
 
 // 2.4.2: cada pantalla tiene su propio título
-const TITLES = { '/': 'Inicio', '/carta': 'Carta', '/personalizar': 'Personaliza tu pedido', '/revisar': 'Revisa tu pedido', '/estado': 'Estado del pedido' };
+const TITLES = { '/': 'Inicio', '/carta': 'Carta', '/personalizar': 'Personaliza tu pedido', '/revisar': 'Revisa tu pedido', '/estado': 'Estado del pedido', '/acerca': 'Acerca de esta versión', '/moderador': 'Panel del moderador' };
+const titleOf = (path) => TITLES[path] || (path.startsWith('/producto/') ? 'Detalle de producto' : 'Inicio');
 
 export default function App() {
   const loc = useLocation();
   const { modal } = useStore();
-  const { s, panel } = useA11y();
+  const { s, panel, narrow } = useA11y();
+  const showBottom = narrow || s.oneHand !== 'off';
   const first = useRef(true);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = `${TITLES[loc.pathname] || 'Inicio'} · Pardos Chicken – Prototipo v3.0`;
+    document.title = `${titleOf(loc.pathname)} · Pardos Chicken – Prototipo v4.0`;
     if (first.current) { first.current = false; return undefined; }
     // 2.4.3: al cambiar de pantalla el foco pasa al título nuevo, así el lector anuncia dónde estás
     const t = setTimeout(() => {
@@ -53,14 +60,18 @@ export default function App() {
             <Route path="/personalizar" element={<Customize />} />
             <Route path="/revisar" element={<Review />} />
             <Route path="/estado" element={<Status />} />
+            <Route path="/producto/:id" element={<Product />} />
+            <Route path="/acerca" element={<About />} />
+            <Route path="/moderador" element={<Moderator />} />
             <Route path="*" element={<Home />} />
           </Routes>
         </motion.div>
       </main>
-      <footer className="foot"><div className="wrap">Prototipo académico APF3 · v3.0 accesible · Interacción Hombre-Máquina · No es el sitio oficial de Pardos Chicken. Los datos ingresados no se envían a ningún servidor.</div></footer>
+      <footer className={`foot${showBottom ? ' with-bnav' : ''}`}><div className="wrap">Prototipo académico PROY · v4.0 · Interacción Hombre-Máquina · No es el sitio oficial de Pardos Chicken. Los datos ingresados no se envían a ningún servidor. · <Link to="/acerca">Accesibilidad, privacidad y estado de esta versión</Link></div></footer>
       <AnimatePresence>{modal && <RegisterModal key="reg" />}</AnimatePresence>
       <AnimatePresence>{panel && <A11yPanel key="a11y" />}</AnimatePresence>
       <SideDock />
+      {showBottom && <BottomNav />}
       <Toast />
     </MotionConfig>
   );

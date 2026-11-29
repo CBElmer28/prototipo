@@ -104,6 +104,19 @@ export default function A11yPanel() {
           <Switch k="extraTime" title="Más tiempo para cancelar" desc="Tendrás 120 segundos en lugar de 60 para cancelar un pedido." />
         </section>
 
+        <section className="a11y-sec" aria-labelledby="sec-c">
+          <h3 id="sec-c"><Icon name="hand" /> Uso en celular</h3>
+          <p className="lbl" id="lbl-input">Forma de interactuar</p>
+          <div className="seg" role="group" aria-labelledby="lbl-input">
+            {[['gestos', 'Gestos y botones'], ['botones', 'Solo botones']].map(([v, l]) => <button key={v} type="button" aria-pressed={s.input === v} onClick={() => set('input', v)}>{l}</button>)}
+          </div>
+          <p className="hint">Gestos: desliza para cambiar de unidad o agregar extras, mantén pulsado para ver el detalle y desliza hacia abajo para actualizar el pedido. Cada gesto también tiene su botón.</p>
+          <p className="lbl" id="lbl-hand">Modo una mano</p>
+          <div className="seg" role="group" aria-labelledby="lbl-hand">
+            {[['off', 'Desactivado'], ['right', 'Mano derecha'], ['left', 'Mano izquierda']].map(([v, l]) => <button key={v} type="button" aria-pressed={s.oneHand === v} onClick={() => set('oneHand', v)}>{l}</button>)}
+          </div>
+        </section>
+
         <section className="a11y-sec" aria-labelledby="sec-e">
           <h3 id="sec-e"><Icon name="book" /> Entender y recibir avisos</h3>
           <Switch k="simple" title="Lectura fácil" desc="Muestra ayudas paso a paso y oculta lo que no se puede pedir." />

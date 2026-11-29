@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 // Ajustes de accesibilidad: se guardan en este dispositivo y se aplican como clases en <html>.
-const KEY = 'pardos_v3_a11y';
+const KEY = 'pardos_v3_a11y'; // se mantiene para conservar los ajustes de la v3.0
 export const ZOOMS = [100, 125, 150, 175, 200];
 
 export const DEFAULTS = {
@@ -18,6 +18,8 @@ export const DEFAULTS = {
   stickyAlerts: false,  // avisos que no desaparecen solos + más visibles
   extraTime: false,     // más tiempo para cancelar (120 s)
   cvd: 'none',          // daltonismo: 'none' | 'protan' | 'deutan' | 'tritan' | 'achro'
+  input: 'gestos',      // v4.0: 'gestos' (gestos + botones) | 'botones' (solo botones)
+  oneHand: 'off',       // v4.0: 'off' | 'right' | 'left' (acciones al alcance del pulgar)
 };
 
 export const CVD = [
@@ -75,7 +77,8 @@ export function A11yProvider({ children }) {
     h.dataset.theme = s.theme === 'system' ? (systemDark() ? 'dark' : 'light') : s.theme;
     const cls = { hc: s.contrast > 0, spacing: s.spacing, links: s.links, 'focus-strong': s.focusStrong, 'big-targets': s.bigTargets,
       'big-cursor': s.bigCursor, 'reduce-motion': s.reduceMotion, simple: s.simple, 'alerts-strong': s.stickyAlerts, 'zoom-xl': s.zoom >= 150,
-      'cvd-protan': s.cvd === 'protan', 'cvd-deutan': s.cvd === 'deutan', 'cvd-tritan': s.cvd === 'tritan', 'cvd-achro': s.cvd === 'achro' };
+      'cvd-protan': s.cvd === 'protan', 'cvd-deutan': s.cvd === 'deutan', 'cvd-tritan': s.cvd === 'tritan', 'cvd-achro': s.cvd === 'achro',
+      'gestures-off': s.input === 'botones', 'one-hand': s.oneHand !== 'off', 'one-hand-left': s.oneHand === 'left', 'one-hand-right': s.oneHand === 'right' };
     Object.entries(cls).forEach(([c, on]) => h.classList.toggle(c, !!on));
   }, [s]);
 

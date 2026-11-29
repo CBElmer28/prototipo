@@ -18,7 +18,7 @@ beforeEach(() => {
 const setup = () => { const user = userEvent.setup(); render(<HashRouter><A11yProvider><StoreProvider><App /></StoreProvider></A11yProvider></HashRouter>); return user; };
 const pick = async (user, name) => { await user.click(await screen.findByLabelText(name)); };
 
-describe('flujo completo v3.0', () => {
+describe('flujo completo v4.0', () => {
   it('catálogo → personalizar → revisar → registro → estado → más tiempo → cancelar → cerrar sesión', async () => {
     const user = setup();
     await user.click(await screen.findByRole('link', { name: /Pardos Brasa/ }));
@@ -143,7 +143,9 @@ describe('opciones de accesibilidad', () => {
     expect(screen.queryByRole('navigation', { name: 'Principal' })).toBeNull();
     await user.click(menu);
     expect(screen.getByRole('navigation', { name: 'Principal' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Carta' })).toBeTruthy();
+    expect(within(screen.getByRole('navigation', { name: 'Principal' })).getByRole('link', { name: 'Carta' })).toBeTruthy();
+    // en pantallas estrechas también aparece la navegación inferior
+    expect(screen.getByRole('navigation', { name: 'Navegación inferior' })).toBeTruthy();
   });
 
   it('lupa flotante: amplía y reduce la pantalla', async () => {
@@ -165,5 +167,50 @@ describe('opciones de accesibilidad', () => {
     expect(await screen.findByRole('complementary', { name: 'Ayuda en lectura fácil' })).toBeTruthy();
     window.location.hash = '#/carta';
     await waitFor(() => expect(screen.getAllByRole('article').length).toBe(1));
+  });
+});
+
+describe('v4.0 · móvil avanzado', () => {
+  it('detalle de producto con botón visible (equivalente a mantener pulsado)', async () => {
+    const user = setup();
+    window.location.hash = '#/carta';
+    await user.click(await screen.findByRole('link', { name: /Ver detalle de Promoción Brasa Para Mí/ }, { timeout: 3000 }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Promoción Brasa Para Mí' })).toBeTruthy();
+    expect(document.title).toMatch(/^Detalle de producto/);
+    await user.click(screen.getByRole('button', { name: 'Personalizar y agregar' }));
+    expect(await screen.findByRole('tablist', { name: 'Unidades del combo' })).toBeTruthy();
+  });
+
+  it('quitar un ítem ofrece Deshacer y lo recupera', async () => {
+    const user = setup();
+    window.location.hash = '#/personalizar';
+    await user.click(await screen.findByLabelText(/1\/4 Pardos Pierna/));
+    await user.click(screen.getByRole('button', { name: 'Quitar 1/4 Pardos Pierna' }));
+    await user.click(await screen.findByRole('button', { name: 'Deshacer' }));
+    expect(await screen.findByRole('button', { name: 'Quitar 1/4 Pardos Pierna' })).toBeTruthy();
+  });
+
+  it('modo solo botones y modo una mano se aplican desde el panel', async () => {
+    const user = setup();
+    const h = document.documentElement;
+    await user.click(await screen.findByRole('button', { name: 'Accesibilidad' }));
+    const dlg = await screen.findByRole('dialog', { name: 'Opciones de accesibilidad' });
+    await user.click(within(dlg).getByRole('button', { name: 'Solo botones' }));
+    expect(h.classList.contains('gestures-off')).toBe(true);
+    await user.click(within(dlg).getByRole('button', { name: 'Mano izquierda' }));
+    expect(h.classList.contains('one-hand-left')).toBe(true);
+    await user.click(within(dlg).getByRole('button', { name: 'Listo' }));
+    expect(screen.getByRole('navigation', { name: 'Navegación inferior' })).toBeTruthy();
+  });
+
+  it('panel del moderador registra una tarea real y la página Acerca declara los estados', async () => {
+    const user = setup();
+    window.location.hash = '#/acerca';
+    expect((await screen.findAllByText('Simulado (Mago de Oz)', {}, { timeout: 3000 })).length).toBeGreaterThan(0);
+    window.location.hash = '#/moderador';
+    await user.click(await screen.findByRole('button', { name: 'Iniciar tarea' }));
+    expect(screen.getByText(/En curso: P01/)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Terminar tarea' }));
+    expect(await screen.findByText('Registros (1)')).toBeTruthy();
   });
 });

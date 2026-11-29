@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ADDONS, BASE, GROUPS, MAXQ, money, missing, optOf, orderTotal, unitItems } from '../data.js';
 import { useStore } from '../store.jsx';
 import EasyHelp from '../components/EasyHelp.jsx';
+import { useSwipe } from '../gestures.js';
+import { track } from '../metrics.js';
 import Icon from '../components/Icon.jsx';
 
 const PriceTag = ({ p }) => (p === 0 ? <span className="tagp inc">Incluido</span> : <span className="tagp pay">+ {money(p)}</span>);
@@ -44,10 +46,39 @@ function Group({ g, u, o, idx }) {
   );
 }
 
+// Extra: deslizar a la derecha lo agrega y a la izquierda lo quita; el botón hace lo mismo.
+function Addon({ a, on, toggle }) {
+  const ref = useRef(null);
+  useSwipe(ref, { onRight: () => { if (!on) toggle('gesto'); }, onLeft: () => { if (on) toggle('gesto'); }, name: 'extra ' + a.name });
+  return (
+    <motion.div ref={ref} className="addon swipeable" whileHover={{ y: -3 }}>
+      <img src={`img/${a.img}.jpg`} alt={`Foto de ${a.name}`} draggable="false" /><span>{a.name}</span><strong>{money(a.price)}</strong>
+      {/* 4.1.2: el nombre accesible incluye el producto ("Agregar Pack Ají") */}
+      <motion.button whileTap={{ scale: 0.94 }} className={`btn sm ${on ? 'ghost' : ''}`} aria-pressed={on} onClick={() => toggle('boton')}>
+        {on ? <><Icon name="check" /> Agregado</> : 'Agregar'}<span className="sr-only"> {a.name}</span>
+      </motion.button>
+    </motion.div>
+  );
+}
+
 export default function Customize() {
   const { state, dispatch, notify } = useStore();
   const nav = useNavigate();
   const tabsRef = useRef(null);
+  const panelRef = useRef(null);
+  // Deslizar sobre las opciones cambia de unidad (equivale a las pestañas Unidad 1 / Unidad 2)
+  useSwipe(panelRef, {
+    onLeft: () => { if (o.active < o.units.length - 1) dispatch({ type: 'tab', i: o.active + 1 }); },
+    onRight: () => { if (o.active > 0) dispatch({ type: 'tab', i: o.active - 1 }); },
+    name: 'cambiar de unidad',
+  });
+  // Quitar con opción de Deshacer (recuperación ante errores)
+  const removeItem = (t) => {
+    const before = o;
+    track('boton', 'Quitar ' + t.name);
+    dispatch({ type: 'rmitem', g: t.g, v: t.v });
+    notify(`Quitaste ${t.name}.`, { label: 'Deshacer', fn: () => dispatch({ type: 'restore', order: before }) });
+  };
   const o = state.order, u = o.units[o.active];
   const miss = missing(u).length, done = GROUPS.length - miss;
   const items = unitItems(u);
@@ -55,13 +86,21 @@ export default function Customize() {
   const review = () => {
     const bad = o.units.findIndex((x) => missing(x).length);
     if (bad >= 0) {
+      track('error', 'opciones pendientes');
       dispatch({ type: 'attempt', i: bad });
       notify(`Completa las opciones obligatorias de la Unidad ${bad + 1} antes de revisar.`);
       // 2.4.3: el foco va al primer grupo pendiente
       const g = missing(o.units[bad])[0];
-      setTimeout(() => document.querySelector(`#grp-${g.id} .acc-h`)?.focus(), 80);
+      // reintenta hasta que termine la animación de cambio de unidad
+      const focusPending = (tries = 0) => {
+        const el = document.querySelector(`#unit-panel[data-unit="${bad}"] #grp-${g.id} .acc-h`);
+        if (el) el.focus();
+        if ((!el || !el.isConnected || document.activeElement !== el) && tries < 20) setTimeout(() => focusPending(tries + 1), 80);
+      };
+      setTimeout(focusPending, 80);
       return;
     }
+    track('boton', 'Revisar y confirmar');
     nav('/revisar');
   };
 
@@ -86,7 +125,7 @@ export default function Customize() {
           <button aria-label="Agregar un combo" disabled={o.qty >= MAXQ} onClick={() => { dispatch({ type: 'qty+' }); notify(`Unidad ${o.qty + 1} agregada: personalízala en su pestaña.`); }}>+</button>
         </div>
       </div>
-      <EasyHelp icon="utensils" title="Arma tu combo" steps={['Elige una opción en cada cuadro.', 'Cuando todo diga “Listo”, toca “Revisar y confirmar pedido”.']} />
+      <EasyHelp icon="utensils" title="Arma tu combo" steps={['Elige una opción en cada cuadro. En el celular puedes deslizar para pasar a la otra unidad.', 'Cuando todo diga “Listo”, toca “Revisar y confirmar pedido”.']} />
       <div className="layout">
         <section aria-label="Foto y precio"><img className="hero-img" src="img/p-regular.jpg" alt="Promoción Brasa Para Mí: 1/4 de pollo a la brasa con papas y ensalada" /><p className="price" style={{ fontSize: '1.5rem' }}>{money(BASE)} <small>por unidad</small></p></section>
         <section aria-label="Personalización">
@@ -97,7 +136,7 @@ export default function Customize() {
           <div className="tabrow">
             <div className="tabs" role="tablist" aria-label="Unidades del combo" ref={tabsRef} onKeyDown={onTabKey}>
               {o.units.map((x, i) => (
-                <button key={i} className="tab" role="tab" id={`tab-${i}`} aria-controls="unit-panel" aria-selected={i === o.active} tabIndex={i === o.active ? 0 : -1} onClick={() => dispatch({ type: 'tab', i })}>
+                <button key={i} className="tab" role="tab" id={`tab-${i}`} aria-controls="unit-panel" aria-selected={i === o.active} tabIndex={i === o.active ? 0 : -1} onClick={() => { track('boton', 'Pestaña Unidad ' + (i + 1)); dispatch({ type: 'tab', i }); }}>
                   Unidad {i + 1} {missing(x).length
                     ? <><span className="dot"><Icon name="dot" size="1em" /></span><span className="sr-only">, faltan opciones</span></>
                     : <><span className="okd"><Icon name="check" size="1em" /></span><span className="sr-only">, completa</span></>}
@@ -106,24 +145,17 @@ export default function Customize() {
             </div>
             {o.active > 0 && <button className="btn ghost sm" onClick={() => { dispatch({ type: 'copy' }); notify(`Copiaste la Unidad 1 en la Unidad ${o.active + 1}.`); }}><Icon name="copy" /> Copiar de Unidad 1</button>}
           </div>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={o.active} id="unit-panel" role="tabpanel" aria-labelledby={`tab-${o.active}`} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.15 }}>
+          <div ref={panelRef} className="swipeable"><AnimatePresence mode="wait" initial={false}>
+            <motion.div key={o.active} id="unit-panel" data-unit={o.active} role="tabpanel" aria-labelledby={`tab-${o.active}`} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.15 }}>
               {GROUPS.map((g) => <Group key={g.id} g={g} u={u} o={o} idx={o.active} />)}
             </motion.div>
-          </AnimatePresence>
+          </AnimatePresence></div>
           <h2 className="h-sec">Agrega más sabor a tu pedido <small>(Unidad {o.active + 1})</small></h2>
           <div className="addons">
             {ADDONS.map((a) => {
               const on = u.extras.includes(a.id);
-              return (
-                <motion.div key={a.id} className="addon" whileHover={{ y: -3 }}>
-                  <img src={`img/${a.img}.jpg`} alt={`Foto de ${a.name}`} /><span>{a.name}</span><strong>{money(a.price)}</strong>
-                  {/* 4.1.2: el nombre accesible incluye el producto ("Agregar Pack Ají") */}
-                  <motion.button whileTap={{ scale: 0.94 }} className={`btn sm ${on ? 'ghost' : ''}`} aria-pressed={on} onClick={() => dispatch({ type: 'addon', v: a.id })}>
-                    {on ? <><Icon name="check" /> Agregado</> : 'Agregar'}<span className="sr-only"> {a.name}</span>
-                  </motion.button>
-                </motion.div>
-              );
+              const toggle = (via) => { if (via === 'boton') track('boton', (on ? 'Quitar ' : 'Agregar ') + a.name); dispatch({ type: 'addon', v: a.id }); if (via === 'gesto') notify(`${a.name} ${on ? 'quitado' : 'agregado'}.`); };
+              return <Addon key={a.id} a={a} on={on} toggle={toggle} />;
             })}
           </div>
           <div className="panel sum">
@@ -133,7 +165,7 @@ export default function Customize() {
               {items.map((t) => (
                 <motion.div key={t.g + t.v} className="row" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
                   <span>{t.name} <PriceTag p={t.price} /></span>
-                  <button className="link" aria-label={`Quitar ${t.name}`} onClick={() => dispatch({ type: 'rmitem', g: t.g, v: t.v })}>Quitar</button>
+                  <button className="link" aria-label={`Quitar ${t.name}`} onClick={() => removeItem(t)}>Quitar</button>
                 </motion.div>
               ))}
             </AnimatePresence>

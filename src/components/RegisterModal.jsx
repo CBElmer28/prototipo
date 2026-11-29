@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { DEMO_CODE, V } from '../data.js';
 import { useStore } from '../store.jsx';
 import Icon from './Icon.jsx';
+import { track } from '../metrics.js';
 
 function Field({ id, label, hint, error, children }) {
   return (
@@ -48,13 +49,14 @@ export default function RegisterModal() {
 
   const submit1 = (e) => {
     e.preventDefault(); setSent(true);
-    if (['dni', 'nombre', 'cel', 'email'].some((k) => V[k](f[k])) || !f.terms) return;
+    const bad = ['dni', 'nombre', 'cel', 'email'].filter((k) => V[k](f[k]));
+    if (bad.length || !f.terms) { track('error', 'registro: ' + [...bad, ...(f.terms ? [] : ['terms'])].join(', ')); return; }
     setBusy(true); setTimeout(() => { setBusy(false); setStep(2); }, 900);
   };
   const submit2 = (e) => {
     e.preventDefault();
     const m = V.code(code);
-    if (m) return setCodeErr(m);
+    if (m) { track('error', 'código'); return setCodeErr(m); }
     setBusy(true);
     setTimeout(() => finishRegister({ dni: f.dni, nombre: f.nombre.trim(), cel: f.cel, email: f.email, promo: f.promo }), 800);
   };
@@ -75,7 +77,7 @@ export default function RegisterModal() {
               <Field id="nombre" label="Nombres y apellidos *" error={err('nombre')}>
                 <input {...props('nombre')} type="text" autoComplete="name" placeholder="Tal como figura en tu DNI" onChange={(e) => set('nombre', e.target.value)} />
               </Field>
-              <Field id="cel" label="Celular *" hint={`9 dígitos y empieza con 9 · ${f.cel.length}/9`} error={err('cel')}>
+              <Field id="cel" label="Celular *" hint={<>9 dígitos y empieza con 9 · <span aria-live="polite">{f.cel.length} de 9 dígitos</span></>} error={err('cel')}>
                 <div className="pre"><span>+51</span><input {...props('cel')} type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={9} placeholder="9XXXXXXXX" onChange={digits('cel')} /></div>
               </Field>
               <Field id="email" label="Correo electrónico *" error={err('email')}>
