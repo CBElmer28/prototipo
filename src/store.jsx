@@ -22,6 +22,9 @@ function reducer(s, a) {
     case 'addon': return setUnit((u) => ({ ...u, extras: u.extras.includes(a.v) ? u.extras.filter((x) => x !== a.v) : [...u.extras, a.v] }));
     case 'rmitem': return setUnit((u) => (a.g === 'extras' ? { ...u, extras: u.extras.filter((x) => x !== a.v) } : { ...u, [a.g]: null, flag: { ...u.flag, [a.g]: true } }));
     case 'copy': return setUnit(() => JSON.parse(JSON.stringify(o.units[0])));
+    case 'copyAll': return { ...s, order: { ...o, units: o.units.map(() => JSON.parse(JSON.stringify(unit))) } };
+    // atajo: volver a pedir lo mismo que la última vez
+    case 'repeat': return s.last ? { ...s, placed: null, order: { ...newOrder(), qty: s.last.length, units: JSON.parse(JSON.stringify(s.last)), active: 0 } } : s;
     case 'attempt': return { ...s, order: { ...o, attempted: true, active: a.i ?? o.active } };
     case 'rmunit': {
       const units = o.units.filter((_, i) => i !== a.i);
@@ -34,7 +37,7 @@ function reducer(s, a) {
     case 'place': {
       const code = 'PC-' + Math.random().toString(36).slice(2, 8).toUpperCase();
       const secs = a.secs || CANCEL_SECS;
-      return { ...s, order: newOrder(), placed: { code, endAt: Date.now() + secs * 1000, secs, ext: 0, status: 'activo', total: orderTotal(o), pay: s.pay || 'efectivo', units: o.units.map((u) => ({ items: unitItems(u).map((t) => t.name) })) } };
+      return { ...s, last: JSON.parse(JSON.stringify(o.units.map((x) => ({ ...x, flag: {} })))), order: newOrder(), placed: { code, endAt: Date.now() + secs * 1000, secs, ext: 0, status: 'activo', total: orderTotal(o), pay: s.pay || 'efectivo', units: o.units.map((u) => ({ items: unitItems(u).map((t) => t.name) })) } };
     }
     // 2.2.1: la persona puede pedir más tiempo para cancelar (hasta 3 veces)
     case 'extend': return s.placed && (s.placed.ext || 0) < 3 ? { ...s, placed: { ...s.placed, endAt: s.placed.endAt + 60000, secs: (s.placed.secs || CANCEL_SECS) + 60, ext: (s.placed.ext || 0) + 1 } } : s;

@@ -16,7 +16,10 @@ export function useStartOrder() {
 }
 
 export default function Home() {
-  const { state, openRegister } = useStore();
+  const { state, openRegister, dispatch } = useStore();
+  const nav = useNavigate();
+  const live = state.placed && state.placed.status !== 'cancelado';
+  const repeat = () => { dispatch({ type: 'repeat' }); nav('/revisar'); };
   const start = useStartOrder();
   const [tick, setTick] = useState(0);
   useEffect(() => { setTick(1); }, []);
@@ -27,6 +30,15 @@ export default function Home() {
         {/* 1.3.1: la página tiene un título principal */}
         <h1 className="sr-only">Pardos Chicken: promociones</h1>
         <EasyHelp icon="home" title="¿Qué puedo hacer aquí?" steps={['Toca el botón rojo “Pedir Promoción Brasa Para Mí”.', 'Elige tu pollo, papas, ensalada y bebida.', 'Revisa tu pedido y confírmalo.']} />
+        {state.last && !live && (
+          <section className="repeat" aria-labelledby="h-repeat">
+            <div>
+              <h2 id="h-repeat">¿Lo mismo de la última vez?</h2>
+              <p>{state.last.length} {state.last.length === 1 ? 'combo' : 'combos'} Brasa Para Mí. Podrás revisarlo antes de confirmar.</p>
+            </div>
+            <button className="btn" onClick={repeat}>Repetir mi último pedido</button>
+          </section>
+        )}
         {!state.user && <div className="banner info" role="note">¿Primera vez? <button className="link" onClick={() => openRegister()}>Crea tu cuenta</button> para confirmar tu pedido.</div>}
         <motion.section className="promo" aria-labelledby="h-promo" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <img src="img/p-regular.jpg" alt="Promoción Brasa Para Mí: 1/4 de pollo a la brasa con papas y ensalada" />

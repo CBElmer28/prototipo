@@ -384,3 +384,26 @@ html.narrow .product{grid-template-columns:1fr}
 .select,.mod-grid input{width:100%;min-height:2.75rem;padding:0 .75rem;border:2px solid var(--field);border-radius:.5rem;font:inherit;background:var(--surface);color:var(--text)}
 .lbl{font-weight:700;margin:.75rem 0 .25rem}
 .foot a{color:var(--brand-text)}
+
+/* ===== v4.0 · paso a paso y atajos ===== */
+.wizard{max-width:36rem;margin:0 auto}
+.wiz-card{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1.25rem 1rem;margin:.75rem 0;min-height:16rem}
+.wiz-title{font-size:1.375rem;margin:0 0 1rem;line-height:1.3}
+.wiz-title:focus{outline:none}
+.wiz-title:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+.opt.big{min-height:3.75rem;font-size:1.125rem;padding:.625rem .875rem;margin-top:.75rem;border-radius:.75rem}
+.opt.big input{width:1.75rem;height:1.75rem}
+.wiz-nav{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.wiz-nav .btn{min-height:3.25rem;font-size:1.0625rem}
+.wiz-nav .btn:only-child{grid-column:1}
+.wiz-hint{text-align:center;margin-top:.5rem}
+html.gestures-off .wiz-hint{display:none}
+.wiz-sum{list-style:none;padding:0;margin:0 0 1rem}
+.wiz-sum li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--line);font-size:1.0625rem}
+.miss-t{color:var(--bad-text);font-style:normal;font-weight:700}
+.wiz-actions{display:flex;flex-direction:column;gap:.625rem}
+.wiz-actions .btn{width:100%;min-height:3.25rem}
+.repeat{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;background:var(--surface);border:2px solid var(--brand-text);border-radius:1rem;padding:1rem 1.25rem;margin:1rem 0}
+.repeat h2{margin:0 0 .25rem;font-size:1.25rem}
+.repeat p{margin:0;color:var(--muted)}
+html.narrow .repeat .btn{width:100%}

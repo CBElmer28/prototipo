@@ -6,6 +6,8 @@ import { useStore } from '../store.jsx';
 import EasyHelp from '../components/EasyHelp.jsx';
 import { useSwipe } from '../gestures.js';
 import { track } from '../metrics.js';
+import { useA11y } from '../a11y.jsx';
+import StepWizard from './StepWizard.jsx';
 import Icon from '../components/Icon.jsx';
 
 const PriceTag = ({ p }) => (p === 0 ? <span className="tagp inc">Incluido</span> : <span className="tagp pay">+ {money(p)}</span>);
@@ -64,12 +66,14 @@ function Addon({ a, on, toggle }) {
 export default function Customize() {
   const { state, dispatch, notify } = useStore();
   const nav = useNavigate();
+  const { s: prefs, narrow } = useA11y();
+  const wizard = narrow || prefs.oneHand !== 'off';
   const tabsRef = useRef(null);
   const panelRef = useRef(null);
   // Deslizar sobre las opciones cambia de unidad (equivale a las pestañas Unidad 1 / Unidad 2)
   useSwipe(panelRef, {
-    onLeft: () => { if (o.active < o.units.length - 1) dispatch({ type: 'tab', i: o.active + 1 }); },
-    onRight: () => { if (o.active > 0) dispatch({ type: 'tab', i: o.active - 1 }); },
+    onLeft: () => { if (wizard) return; if (o.active < o.units.length - 1) dispatch({ type: 'tab', i: o.active + 1 }); },
+    onRight: () => { if (wizard) return; if (o.active > 0) dispatch({ type: 'tab', i: o.active - 1 }); },
     name: 'cambiar de unidad',
   });
   // Quitar con opción de Deshacer (recuperación ante errores)
@@ -92,6 +96,7 @@ export default function Customize() {
       // 2.4.3: el foco va al primer grupo pendiente
       const g = missing(o.units[bad])[0];
       // reintenta hasta que termine la animación de cambio de unidad
+      if (wizard) return; // en paso a paso, la unidad pendiente se abre en su primera pregunta
       const focusPending = (tries = 0) => {
         const el = document.querySelector(`#unit-panel[data-unit="${bad}"] #grp-${g.id} .acc-h`);
         if (el) el.focus();
@@ -125,7 +130,32 @@ export default function Customize() {
           <button aria-label="Agregar un combo" disabled={o.qty >= MAXQ} onClick={() => { dispatch({ type: 'qty+' }); notify(`Unidad ${o.qty + 1} agregada: personalízala en su pestaña.`); }}>+</button>
         </div>
       </div>
-      <EasyHelp icon="utensils" title="Arma tu combo" steps={['Elige una opción en cada cuadro. En el celular puedes deslizar para pasar a la otra unidad.', 'Cuando todo diga “Listo”, toca “Revisar y confirmar pedido”.']} />
+      <EasyHelp icon="utensils" title="Arma tu combo" steps={wizard ? ['Responde una pregunta en cada pantalla.', 'Toca “Siguiente” para avanzar.', 'Al final revisa y confirma tu pedido.'] : ['Elige una opción en cada cuadro.', 'Cuando todo diga “Listo”, toca “Revisar y confirmar pedido”.']} />
+      {wizard ? (
+        <section aria-label="Personalización paso a paso">
+          {o.units.length > 1 && (
+            <div className="tabrow">
+              <div className="tabs" role="tablist" aria-label="Unidades del combo" ref={tabsRef} onKeyDown={onTabKey}>
+                {o.units.map((x, i) => (
+                  <button key={i} className="tab" role="tab" id={`tab-${i}`} aria-controls="unit-panel" aria-selected={i === o.active} tabIndex={i === o.active ? 0 : -1} onClick={() => { track('boton', 'Pestaña Unidad ' + (i + 1)); dispatch({ type: 'tab', i }); }}>
+                    Unidad {i + 1} {missing(x).length
+                      ? <><span className="dot"><Icon name="dot" size="1em" /></span><span className="sr-only">, faltan opciones</span></>
+                      : <><span className="okd"><Icon name="check" size="1em" /></span><span className="sr-only">, completa</span></>}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div id="unit-panel" role={o.units.length > 1 ? 'tabpanel' : undefined} aria-labelledby={o.units.length > 1 ? `tab-${o.active}` : undefined}>
+            <StepWizard o={o} u={u} dispatch={dispatch} notify={notify} review={review} removeItem={removeItem}
+              extras={<div className="addons">{ADDONS.map((a) => {
+                const on = u.extras.includes(a.id);
+                const toggle = (via) => { if (via === 'boton') track('boton', (on ? 'Quitar ' : 'Agregar ') + a.name); dispatch({ type: 'addon', v: a.id }); if (via === 'gesto') notify(`${a.name} ${on ? 'quitado' : 'agregado'}.`); };
+                return <Addon key={a.id} a={a} on={on} toggle={toggle} />;
+              })}</div>} />
+          </div>
+        </section>
+      ) : (
       <div className="layout">
         <section aria-label="Foto y precio"><img className="hero-img" src="img/p-regular.jpg" alt="Promoción Brasa Para Mí: 1/4 de pollo a la brasa con papas y ensalada" /><p className="price" style={{ fontSize: '1.5rem' }}>{money(BASE)} <small>por unidad</small></p></section>
         <section aria-label="Personalización">
@@ -172,6 +202,7 @@ export default function Customize() {
           </div>
         </section>
       </div>
+      )}
       <motion.div className="cartbar" initial={{ y: 60 }} animate={{ y: 0 }}>
         <span>{o.units.length} unid.</span>
         <button className="btn" onClick={review}>Revisar y confirmar pedido</button>

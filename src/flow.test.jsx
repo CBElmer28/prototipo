@@ -214,3 +214,34 @@ describe('v4.0 · móvil avanzado', () => {
     expect(await screen.findByText('Registros (1)')).toBeTruthy();
   });
 });
+
+describe('v4.0 · paso a paso y atajos', () => {
+  it('en modo una mano la personalización es una pregunta por pantalla', async () => {
+    localStorage.setItem('pardos_v3_a11y', JSON.stringify({ oneHand: 'right' }));
+    window.location.hash = '#/personalizar';
+    const user = setup();
+    expect(await screen.findByRole('heading', { name: '¿Qué porción de pollo quieres?' })).toBeTruthy();
+    // avanzar sin elegir muestra un aviso amable
+    await user.click(screen.getByRole('button', { name: 'Siguiente →' }));
+    expect(await screen.findByText('Elige una opción para continuar.')).toBeTruthy();
+    const answers = ['1/4 Pardos Pierna', 'Papas Doradas', 'Ensalada fresca', 'Inca Kola personal helada'];
+    for (const a of answers) {
+      await user.click(await screen.findByLabelText(new RegExp(a)));
+      await user.click(screen.getByRole('button', { name: 'Siguiente →' }));
+    }
+    expect(await screen.findByRole('heading', { name: '¿Quieres agregar algo más?' })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Siguiente →' }));
+    expect(await screen.findByRole('heading', { name: 'Así quedó tu Unidad 1' })).toBeTruthy();
+    await user.click(screen.getAllByRole('button', { name: 'Revisar y confirmar pedido' })[0]);
+    expect(await screen.findByRole('heading', { level: 1, name: /Revisa tu pedido/ })).toBeTruthy();
+  });
+
+  it('repetir mi último pedido carga el pedido anterior en Revisión', async () => {
+    const unit = { pollo: 'pecho', comp: 'fritas', ens: 'cocida', beb: 'coca', extras: ['aji'], flag: {} };
+    localStorage.setItem('pardos_apf2_react_v1', JSON.stringify({ user: null, order: { qty: 1, active: 0, units: [{ pollo: null, comp: null, ens: null, beb: null, extras: [], flag: {} }], attempted: false }, placed: null, addr: null, pay: 'efectivo', last: [unit, unit] }));
+    const user = setup();
+    await user.click(await screen.findByRole('button', { name: 'Repetir mi último pedido' }));
+    expect(await screen.findByRole('heading', { level: 1, name: /Revisa tu pedido/ })).toBeTruthy();
+    expect(screen.getAllByText('1/4 Pardos Pecho').length).toBe(2);
+  });
+});
