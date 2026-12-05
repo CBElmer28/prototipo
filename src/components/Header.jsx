@@ -4,6 +4,7 @@ import { useStore } from '../store.jsx';
 import { useA11y } from '../a11y.jsx';
 import { hasItems } from '../data.js';
 import Icon from './Icon.jsx';
+import SideDock from './SideDock.jsx';
 
 export function useLogout() {
   const { dispatch, notify } = useStore();
@@ -41,16 +42,16 @@ export default function Header() {
     <header className="topbar" onKeyDown={(e) => { if (e.key === 'Escape' && open) { setOpen(false); document.getElementById('menu-btn')?.focus(); } }}>
       <div className="wrap bar">
         <Link to="/" className="brand" aria-label="Pardos Chicken – Inicio"><span className="logo" aria-hidden="true">P</span><span className="brand-t">Pardos Chicken</span></Link>
-        {narrow ? (
-          <button type="button" id="menu-btn" className="menu-btn" aria-expanded={open} aria-controls="menu-panel" onClick={() => setOpen((o) => !o)}>
-            <Icon name={open ? 'x' : 'menu'} /> {open ? 'Cerrar' : 'Menú'}
-          </button>
-        ) : (
-          <>
-            <nav className="nav" aria-label="Principal">{links}</nav>
-            <div className="bar-right">{actions}</div>
-          </>
-        )}
+        {!narrow && <nav className="nav" aria-label="Principal">{links}</nav>}
+        {!narrow && <div className="bar-right">{actions}</div>}
+        <div className="bar-right">
+          <SideDock />
+          {narrow && (
+            <button type="button" id="menu-btn" className="menu-btn" aria-expanded={open} aria-controls="menu-panel" onClick={() => setOpen((o) => !o)}>
+              <Icon name={open ? 'x' : 'menu'} /> {open ? 'Cerrar' : 'Menú'}
+            </button>
+          )}
+        </div>
       </div>
       {narrow && open && (
         <div className="menu-panel" id="menu-panel">

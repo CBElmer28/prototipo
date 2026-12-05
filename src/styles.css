@@ -407,3 +407,11 @@ html.gestures-off .wiz-hint{display:none}
 .repeat h2{margin:0 0 .25rem;font-size:1.25rem}
 .repeat p{margin:0;color:var(--muted)}
 html.narrow .repeat .btn{width:100%}
+
+/* ===== v4.0 · accesibilidad y lupa como iconos en la cabecera ===== */
+.dock{display:none}
+.htools{display:flex;align-items:center;gap:.375rem}
+.hicon{display:inline-flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;border-radius:50%;border:2px solid var(--brand-text);background:var(--surface);color:var(--brand-text);cursor:pointer}
+.hicon:hover,.hicon[aria-expanded="true"]{background:var(--brand-text);color:var(--surface)}
+.hlupa{position:relative}
+.hlupa .lupa-bar{position:absolute;top:calc(100% + .5rem);right:0;z-index:60;display:flex;align-items:center;gap:.375rem;white-space:nowrap}

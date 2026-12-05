@@ -5,7 +5,6 @@ import Header from './components/Header.jsx';
 import Toast from './components/Toast.jsx';
 import RegisterModal from './components/RegisterModal.jsx';
 import A11yPanel from './components/A11yPanel.jsx';
-import SideDock from './components/SideDock.jsx';
 import Home from './views/Home.jsx';
 import Carta from './views/Carta.jsx';
 import Customize from './views/Customize.jsx';
@@ -70,7 +69,6 @@ export default function App() {
       <footer className={`foot${showBottom ? ' with-bnav' : ''}`}><div className="wrap">Prototipo académico PROY · v4.0 · Interacción Hombre-Máquina · No es el sitio oficial de Pardos Chicken. Los datos ingresados no se envían a ningún servidor. · <Link to="/acerca">Accesibilidad, privacidad y estado de esta versión</Link></div></footer>
       <AnimatePresence>{modal && <RegisterModal key="reg" />}</AnimatePresence>
       <AnimatePresence>{panel && <A11yPanel key="a11y" />}</AnimatePresence>
-      <SideDock />
       {showBottom && <BottomNav />}
       <Toast />
     </MotionConfig>
