@@ -200,7 +200,8 @@ describe('v4.0 · móvil avanzado', () => {
     await user.click(within(dlg).getByRole('button', { name: 'Mano izquierda' }));
     expect(h.classList.contains('one-hand-left')).toBe(true);
     await user.click(within(dlg).getByRole('button', { name: 'Listo' }));
-    expect(screen.getByRole('navigation', { name: 'Navegación inferior' })).toBeTruthy();
+    // en pantalla grande no se muestra la barra inferior: es solo para celular
+    expect(screen.queryByRole('navigation', { name: 'Navegación inferior' })).toBeNull();
   });
 
   it('panel del moderador registra una tarea real y la página Acerca declara los estados', async () => {

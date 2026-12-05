@@ -65,7 +65,7 @@ export default function RegisterModal() {
     <motion.div className="overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(e) => e.target === e.currentTarget && closeRegister()}>
       <motion.div ref={box} className="modal" role="dialog" aria-modal="true" aria-labelledby="reg-t" onKeyDown={onKey}
         initial={{ opacity: 0, scale: 0.94, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }}>
-        <button className="x" type="button" onClick={closeRegister}><Icon name="x" /> Cerrar</button>
+        <button className="x" type="button" onClick={closeRegister}><Icon name="x" /> <span className="x-t">Cerrar</span></button>
         {step === 1 ? (
           <>
             <h2 id="reg-t">Crea tu cuenta</h2>

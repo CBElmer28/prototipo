@@ -26,7 +26,7 @@ export default function App() {
   const loc = useLocation();
   const { modal } = useStore();
   const { s, panel, narrow } = useA11y();
-  const showBottom = narrow || s.oneHand !== 'off';
+  const showBottom = narrow; // la barra inferior es solo para pantallas estrechas (celular)
   const first = useRef(true);
 
   useEffect(() => {

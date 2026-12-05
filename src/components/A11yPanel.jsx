@@ -52,7 +52,7 @@ export default function A11yPanel() {
         initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'tween', duration: 0.25 }}>
         <div className="drawer-head">
           <h2 id="a11y-t" tabIndex={-1}><Icon name="access" size="1.5rem" /> Opciones de accesibilidad</h2>
-          <button className="x" type="button" onClick={close}><Icon name="x" /> Cerrar</button>
+          <button className="x" type="button" onClick={close}><Icon name="x" /> <span className="x-t">Cerrar</span></button>
         </div>
         <p className="hint">Los cambios se aplican al instante y se guardan en este dispositivo.</p>
 

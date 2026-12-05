@@ -351,9 +351,9 @@ html.zoom-xl .wrap{padding-right:100px}
 .bnav a,.bnav button{min-height:3.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.125rem;font-size:.75rem;font-weight:700;color:var(--muted);text-decoration:none;background:none;border:0;padding:.25rem}
 .bnav a[aria-current=page]{color:var(--brand-text)}
 .bnav .ic{width:1.5rem;height:1.5rem}
-html.narrow body,html.one-hand body{padding-bottom:4.5rem}
-html.narrow .cartbar,html.one-hand .cartbar{bottom:4.25rem}
-html.narrow .toast-wrap,html.one-hand .toast-wrap{bottom:5.25rem}
+html.narrow body{padding-bottom:5rem}
+html.narrow .cartbar{bottom:4.5rem}
+html.narrow .toast-wrap{bottom:5.5rem}
 html.narrow .dock>.dock-btn,html.one-hand .dock>.dock-btn{display:none}
 html.narrow .dock,html.one-hand .dock{top:auto;bottom:5.5rem;transform:none}
 
@@ -415,3 +415,21 @@ html.narrow .repeat .btn{width:100%}
 .hicon:hover,.hicon[aria-expanded="true"]{background:var(--brand-text);color:var(--surface)}
 .hlupa{position:relative}
 .hlupa .lupa-bar{position:absolute;top:calc(100% + .5rem);right:0;z-index:60;display:flex;align-items:center;gap:.375rem;white-space:nowrap}
+
+/* v4.0 · celulares pequeños o con texto grande del sistema: nada se rompe */
+html.narrow .bar{flex-wrap:nowrap;gap:.5rem}
+html.narrow .bar-right{flex-wrap:nowrap;gap:.375rem}
+html.narrow .brand-t{overflow:hidden;text-overflow:ellipsis}
+.bnav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.bnav a,.bnav button{min-width:0}
+.bnav span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drawer-head h2{min-width:0;overflow-wrap:anywhere}
+.drawer .x{flex-shrink:0}
+@media(max-width:480px){
+  .brand-t{display:none}
+  .menu-btn{padding:0 .625rem}
+  .drawer .x-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .drawer .x{padding:0;justify-content:center}
+  html.narrow .cartbar{position:static;margin-bottom:1rem}
+  .cartbar .btn{flex:1 1 100%}
+}
